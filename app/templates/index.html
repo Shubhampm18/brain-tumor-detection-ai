@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="text-center">
+    <h1>Welcome to Brain Tumor Detection</h1>
+    <p class="lead">Using AI to detect and classify brain tumors in MRI images.</p>
+    <a href="{{ url_for('auth.login') }}" class="btn btn-primary">Login</a>
+</div>
+{% endblock %}

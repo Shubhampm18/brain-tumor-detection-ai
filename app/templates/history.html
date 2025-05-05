@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Prediction History</h2>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Image</th>
+            <th>Prediction</th>
+            <th>Date</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for prediction in predictions %}
+        <tr>
+            <td><img src="{{ url_for('static', filename='uploads/' + prediction.filename) }}" width="100"></td>
+            <td>{{ prediction.result }}</td>
+            <td>{{ prediction.date.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
