@@ -1,8 +1,18 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<h2>Welcome, {{ current_user.username }}</h2>
-<p>This is your dashboard.</p>
-<a href="{{ url_for('main.upload') }}" class="btn btn-primary">Upload Image</a>
-<a href="{{ url_for('main.history') }}" class="btn btn-secondary">View Prediction History</a>
+<h2 class="mb-small">Welcome, {{ current_user.username }}</h2>
+<div style="display: flex; gap: 20px; flex-wrap: wrap; margin-top: 30px;">
+    <div class="card" style="flex: 1; min-width: 200px;">
+        <h3 class="mb-small">Upload MRI Image</h3>
+        <p class="mb-medium">Upload a brain MRI scan for tumor detection.</p>
+        <a href="{{ url_for('main.upload') }}" class="btn btn-primary" style="width: 100%;">Upload Image</a>
+    </div>
+    
+    <div class="card" style="flex: 1; min-width: 200px;">
+        <h3 class="mb-small">View History</h3>
+        <p class="mb-medium">Review your previous MRI scans.</p>
+        <a href="{{ url_for('main.history') }}" class="btn btn-secondary" style="width: 100%;">View History</a>
+    </div>
+</div>
 {% endblock %}
