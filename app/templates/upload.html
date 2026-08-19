@@ -1,19 +1,12 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<h2>Upload MRI Image</h2>
-<form method="POST" enctype="multipart/form-data">
-    <div class="mb-3">
-        <label for="image" class="form-label">Select Image</label>
-        <input type="file" class="form-control" id="image" name="image" required>
+<h2 class="mb-medium text-center">Upload MRI Image</h2>
+<form method="POST" enctype="multipart/form-data" style="max-width: 500px; margin: 0 auto;">
+    <div class="form-group">
+        <label class="form-label" for="image">Select MRI Image</label>
+        <input type="file" class="form-input" id="image" name="image" required accept="image/*">
     </div>
-    <button type="submit" class="btn btn-primary">Upload</button>
+    <button type="submit" class="btn btn-primary" style="width: 100%;">Analyze Image</button>
 </form>
-
-{% if result %}
-<div class="mt-4">
-    <h4>Prediction: {{ result }}</h4>
-    <img src="{{ url_for('static', filename='uploads/' + filename) }}" class="img-fluid">
-</div>
-{% endif %}
 {% endblock %}
