@@ -1,9 +1,12 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="text-center">
-    <h1>Welcome to Brain Tumor Detection</h1>
-    <p class="lead">Using AI to detect and classify brain tumors in MRI images.</p>
-    <a href="{{ url_for('auth.login') }}" class="btn btn-primary">Login</a>
+<div class="flex-center" style="height: 80vh;">
+    <div class="text-center">
+        <h1 class="mb-medium">Brain Tumor Detection and Screening using AI</h1>
+        <p class="mb-large">Using AI to detect and classify brain tumors in MRI images.</p>
+        <!-- <img src="https://www.mhsi.com/blog/wp-content/uploads/2021/06/BrainTumor-1250205787.jpg" alt="" style="height: 50%; width: 50%;"><br> -->
+        <a href="{{ url_for('auth.login') }}" class="btn btn-primary">Get Started</a>
+    </div>
 </div>
 {% endblock %}
