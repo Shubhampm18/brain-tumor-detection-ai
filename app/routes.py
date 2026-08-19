@@ -4,7 +4,9 @@ from werkzeug.utils import secure_filename
 from . import db
 from .models import Prediction
 from .predict import predict_image
+from .gradcam import generate_gradcam
 import os
+import uuid
 
 main = Blueprint('main', __name__)
 
@@ -26,17 +28,38 @@ def upload():
     if request.method == 'POST':
         file = request.files['image']
         if file and allowed_file(file.filename):
-            filename = secure_filename(file.filename)
+            # UUID prefix keeps one user's upload from overwriting another's.
+            ext = secure_filename(file.filename).rsplit('.', 1)[1].lower()
+            filename = uuid.uuid4().hex + '.' + ext
             filepath = os.path.join(current_app.config['UPLOAD_FOLDER'], filename)
             file.save(filepath)
 
-            result = predict_image(filepath)
-            new_prediction = Prediction(filename=filename, result=result, user_id=current_user.id)
+            result, confidence, img_array = predict_image(filepath)
+            gradcam_name = None
+            try:
+                gradcam_name = generate_gradcam(filepath, filename, img_array=img_array)
+            except Exception:
+                current_app.logger.warning('Grad-CAM generation failed', exc_info=True)
+
+            new_prediction = Prediction(
+                filename=filename,
+                result=result,
+                confidence=confidence,
+                gradcam=gradcam_name,
+                user_id=current_user.id,
+            )
             db.session.add(new_prediction)
             db.session.commit()
 
-            return render_template('upload.html', result=result, filename=filename)
+            return redirect(url_for('main.result', prediction_id=new_prediction.id))
     return render_template('upload.html')
+
+
+@main.route('/result/<int:prediction_id>')
+@login_required
+def result(prediction_id):
+    prediction = Prediction.query.filter_by(id=prediction_id, user_id=current_user.id).first_or_404()
+    return render_template('result.html', prediction=prediction)
 
 @main.route('/history')
 @login_required
