@@ -30,7 +30,7 @@ def _flatten_layers(container):
 
 
 def _get_target_layer():
-    """Last convolutional layer of the model (works for nested models like VGG16)."""
+    """Last convolutional layer of the model (works for nested models like VGG16/ResNet50)."""
     conv_layers = [l for l in _flatten_layers(model) if isinstance(l, tf.keras.layers.Conv2D)]
     if conv_layers:
         return conv_layers[-1]
@@ -38,23 +38,47 @@ def _get_target_layer():
 
 
 def _build_grad_model(target_layer):
-    """Rebuild the forward pass as a flat chain of layers, capturing the target conv output.
+    """Build a model that outputs [conv_activation, final_prediction].
 
-    This avoids relying on the loaded model's internal graph, which may not be
-    fully attached after loading from H5 in Keras 3.
+    Handles nested functional models (VGG16, ResNet50) by using the sub-model's
+    own graph for the convolutional backbone, then chaining the top-level
+    classification layers after it. This preserves residual skip connections.
     """
+    # Find the nested backbone model (e.g. 'resnet50' or 'vgg16')
+    backbone = None
+    for layer in model.layers:
+        if isinstance(layer, tf.keras.Model):
+            backbone = layer
+            break
+    if backbone is None:
+        raise ValueError('No nested functional model found for Grad-CAM')
+
+    # Locate the target layer inside the backbone
+    target_in_backbone = None
+    for layer in backbone.layers:
+        if layer.name == target_layer.name:
+            target_in_backbone = layer
+            break
+    if target_in_backbone is None:
+        raise ValueError('Target layer %s not found in backbone' % target_layer.name)
+
+    # Build backbone grad model: input -> [conv_activation, backbone_output]
+    backbone_grad = tf.keras.Model(
+        inputs=backbone.inputs,
+        outputs=[target_in_backbone.output, backbone.output],
+    )
+
+    # Chain the top-level classification layers after the backbone
     inp = tf.keras.Input(shape=(224, 224, 3))
-    x = inp
-    conv_out = None
-    for layer in _flatten_layers(model):
+    conv_out, backbone_out = backbone_grad(inp)
+    x = backbone_out
+    for layer in model.layers:
+        if layer is backbone:
+            continue
         if isinstance(layer, tf.keras.layers.InputLayer):
             continue
-        y = layer(x)
-        if layer is target_layer:
-            conv_out = y
-        x = y
-    if conv_out is None:
-        raise ValueError('Target layer not reached during graph rebuild')
+        x = layer(x)
+
     return tf.keras.Model(inp, [conv_out, x])
 
 

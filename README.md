@@ -11,7 +11,6 @@ A web application that detects and classifies brain tumors in MRI scans using de
 - Confidence score for every prediction
 - User accounts (register / login)
 - Per-user prediction history
-- Model auto-downloads on first run
 
 ## Screenshots
 
@@ -49,7 +48,7 @@ python run.py
 
 Open http://localhost:5000, register an account, and upload an MRI image.
 
-The model file (169 MB) is not stored in the repo — it is downloaded automatically from Google Drive on first run.
+Place the trained model file at `model/tumor_model_mri.h5` before running the app.
 
 ## Running with Docker
 
