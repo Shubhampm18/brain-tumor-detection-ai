@@ -1,8 +1,14 @@
 venv/
-*.pyc
+project/
 __pycache__/
+*.pyc
 instance/
 *.db
 *.log
 *.keras
 *.h5
+.env
+model/
+app/static/uploads/
+.zcode/
+.DS_Store
