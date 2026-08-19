@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2 class="mb-medium text-center">Analysis Result</h2>
+
+<div class="alert alert-info">
+    <h4 class="mb-medium text-center">Prediction:
+        <span class="badge
+            {% if prediction.result == 'no tumor' %} badge-success
+            {% elif prediction.result == 'glioma' %} badge-danger
+            {% elif prediction.result == 'meningioma' %} badge-warning
+            {% else %} badge-secondary {% endif %}">
+            {{ prediction.result }}
+        </span>
+    </h4>
+    <p class="text-center"><strong>Confidence: {{ "%.1f"|format(prediction.confidence) }}%</strong></p>
+
+    <div class="result-images">
+        <figure>
+            <img src="{{ url_for('static', filename='uploads/' + prediction.filename) }}" class="preview-image" alt="Uploaded MRI">
+            <figcaption>Original MRI</figcaption>
+        </figure>
+        {% if prediction.gradcam %}
+        <figure>
+            <img src="{{ url_for('static', filename='uploads/' + prediction.gradcam) }}" class="preview-image" alt="AI attention heatmap">
+            <figcaption>AI attention heatmap (Grad-CAM)</figcaption>
+        </figure>
+        {% endif %}
+    </div>
+
+    <div class="text-center" style="margin-top: 20px;">
+        <a href="{{ url_for('main.upload') }}" class="btn btn-primary">Analyze Another Image</a>
+        <a href="{{ url_for('main.history') }}" class="btn btn-secondary">View History</a>
+    </div>
+</div>
+
+<p class="text-center disclaimer">This tool is for research and educational purposes only and is not a medical device.
+Always consult a qualified medical professional for diagnosis.</p>
+{% endblock %}
