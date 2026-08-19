@@ -1,23 +1,43 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<h2>Prediction History</h2>
-<table class="table table-bordered">
+<h2 class="mb-medium text-center">Prediction History</h2>
+
+{% if predictions %}
+<table class="table">
     <thead>
         <tr>
             <th>Image</th>
             <th>Prediction</th>
+            <th>Confidence</th>
             <th>Date</th>
         </tr>
     </thead>
     <tbody>
         {% for prediction in predictions %}
         <tr>
-            <td><img src="{{ url_for('static', filename='uploads/' + prediction.filename) }}" width="100"></td>
-            <td>{{ prediction.result }}</td>
+            <td><a href="{{ url_for('main.result', prediction_id=prediction.id) }}"><img src="{{ url_for('static', filename='uploads/' + prediction.filename) }}" class="thumbnail"></a></td>
+            <td>
+                <span class="badge 
+                    {% if prediction.result == 'no tumor' %} badge-success 
+                    {% elif prediction.result == 'glioma' %} badge-danger 
+                    {% elif prediction.result == 'meningioma' %} badge-warning 
+                    {% else %} badge-secondary {% endif %}">
+                    {{ prediction.result }}
+                </span>
+            </td>
+            <td>{{ "%.1f"|format(prediction.confidence) }}%</td>
             <td>{{ prediction.date.strftime('%Y-%m-%d %H:%M:%S') }}</td>
         </tr>
         {% endfor %}
     </tbody>
 </table>
+{% else %}
+<div class="alert alert-info">
+    <p class="text-center">No prediction history available yet. Upload an MRI image to get started.</p>
+    <div class="text-center" style="margin-top: 15px;">
+        <a href="{{ url_for('main.upload') }}" class="btn btn-primary">Upload Image</a>
+    </div>
+</div>
+{% endif %}
 {% endblock %}
